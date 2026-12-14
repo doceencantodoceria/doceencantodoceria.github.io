@@ -715,17 +715,17 @@
        blocos separados, um detalhe por linha, campos vazios omitidos. */
     var sep = "━━━━━━━━━━━━";
     var msg = [];
-    msg.push("🧁 *NOVO PEDIDO — Doce Encanto*");
+    msg.push("🩵 *NOVO PEDIDO — Doce Encanto*");
     msg.push(sep);
     msg.push("👤 *Cliente:* " + nome);
     if (tel) msg.push("📱 *WhatsApp:* " + tel);
     msg.push(sep);
     msg.push("🛍️ *Itens do pedido:*");
     orderLines().forEach(function (l) {
-      msg.push("• " + l.label + " — " + money(l.value));
+      msg.push("🔹 " + l.label + " — " + money(l.value));
     });
     msg.push(sep);
-    msg.push("💰 *Total: " + money(t.total) + "*");
+    msg.push("💙 *Total: " + money(t.total) + "*");
     msg.push(sep);
     if (data) {
       var weekday = "";
