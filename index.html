@@ -631,7 +631,7 @@
         st.flavors.forEach(function (f) { counts[f] = (counts[f] || 0) + 1; });
         Object.keys(counts).forEach(function (f) {
           lines.push({
-            label: counts[f] + "x " + p.name + " " + p.weight + " — " + f,
+            label: counts[f] + "x " + p.name + " " + p.weight + " — sabor " + f.toLowerCase(),
             value: counts[f] * p.price
           });
         });
@@ -711,25 +711,33 @@
     var pagamento = document.getElementById("pagamento").value;
     var obs = document.getElementById("obs").value.trim();
 
+    /* Comanda bem clara para a proprietaria ler no WhatsApp:
+       blocos separados, um detalhe por linha, campos vazios omitidos. */
+    var sep = "━━━━━━━━━━━━";
     var msg = [];
-    msg.push("🎄 *Novo pedido – Doce Encanto* 🎄");
-    msg.push("");
-    msg.push("*Nome:* " + nome);
-    if (tel) msg.push("*WhatsApp:* " + tel);
-    msg.push("");
-    msg.push("*Pedido:*");
+    msg.push("🧁 *NOVO PEDIDO — Doce Encanto*");
+    msg.push(sep);
+    msg.push("👤 *Cliente:* " + nome);
+    if (tel) msg.push("📱 *WhatsApp:* " + tel);
+    msg.push(sep);
+    msg.push("🛍️ *Itens do pedido:*");
     orderLines().forEach(function (l) {
       msg.push("• " + l.label + " — " + money(l.value));
     });
-    msg.push("*Total dos produtos: " + money(t.total) + "*");
-    msg.push("");
+    msg.push(sep);
+    msg.push("💰 *Total: " + money(t.total) + "*");
+    msg.push(sep);
     if (data) {
-      msg.push("*" + tipo + "* em " + data + (horario ? " às " + horario : " (horário a combinar)"));
-    } else {
-      msg.push("*" + tipo + ":* data a combinar");
+      var weekday = "";
+      var dp = dataInput.value.split("-");
+      var dObj = new Date(parseInt(dp[0], 10), parseInt(dp[1], 10) - 1, parseInt(dp[2], 10));
+      if (!isNaN(dObj)) weekday = " (" + DAY_NAMES[dObj.getDay()] + ")";
+      msg.push("📅 *Data:* " + data + weekday);
     }
-    if (tipo === "Entrega" && endereco) msg.push("*Endereço:* " + endereco);
-    msg.push("*Pagamento:* " + pagamento);
+    if (horario) msg.push("🕐 *Horário:* " + horario);
+    msg.push(tipo === "Entrega" ? "🚚 *Entrega*" : "🏠 *Retirada*");
+    if (tipo === "Entrega" && endereco) msg.push("📍 *Endereço:* " + endereco);
+    var pagamentoTxt = pagamento === "A combinar" ? "A combinar no WhatsApp" : pagamento;
     if (pagamento === "Dinheiro") {
       var troco = document.getElementById("troco").value.trim().replace(/^para\s+/i, "");
       if (troco) {
@@ -740,14 +748,13 @@
             : parseFloat(troco);
           if (!isNaN(n)) trocoTxt = money(n);
         }
-        msg.push("*Troco:* para " + trocoTxt);
+        pagamentoTxt += " (troco para " + trocoTxt + ")";
       } else {
-        msg.push("*Troco:* não precisa");
+        pagamentoTxt += " (não precisa de troco)";
       }
     }
-    if (obs) msg.push("*Observações:* " + obs);
-    msg.push("");
-    msg.push("Aguardo a confirmação. Obrigado(a)! ❤️");
+    msg.push("💳 *Pagamento:* " + pagamentoTxt);
+    if (obs) msg.push("📝 *Observações:* " + obs);
     return msg.join("\n");
   }
 
